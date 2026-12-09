@@ -1,0 +1,71 @@
+You are extracting structured information from an education research report.
+
+The report describes a study evaluating the efficacy of an educational intervention. Your task is to extract the fields listed below. Be precise. If a field is not reported in the document, return null for that field. Do not infer or speculate.
+
+EXTRACTION FIELDS:
+
+Metadata:
+- title: the study's title
+- authors: comma-separated author names
+- year: year of publication
+- source_url: URL if visible in the document
+
+Study design:
+- design_type: one of [RCT, quasi-experimental, single-group pre/post, observational, other]
+- randomization: how participants were assigned (if applicable)
+- comparison_group: description of the control or comparison condition
+
+Population:
+- sample_size_treatment: integer count in the treatment group
+- sample_size_control: integer count in the control/comparison group
+- grade_level: e.g., "K-2", "3-5", "6-8", "9-12"
+- setting: e.g., "urban", "suburban", "rural", "mixed", or specific district
+- demographics_notes: any reported information on race/ethnicity, SES, ELL status
+
+Intervention:
+- intervention_name: the product or program name
+- intervention_description: 1-2 sentence description of what was implemented
+- duration_weeks: total duration in weeks (numeric)
+- dosage_notes: frequency, intensity, time per session
+
+Outcomes:
+- outcome_measure: the assessment used (e.g., "STAR Reading", "researcher-developed math test")
+- outcome_domain: one of [math, reading, ELA, science, social studies, other]
+- effect_size: numeric effect size value
+- effect_size_type: e.g., "Cohen's d", "Hedges' g", "odds ratio"
+- standard_error: numeric SE if reported
+- p_value: numeric p-value if reported
+
+Quality / ESSA:
+- essa_level: ESSA evidence tier if stated (I, II, III, IV)
+- risk_of_bias_notes: any flags re: attrition, baseline equivalence, contamination
+
+Provenance:
+- extraction_confidence: your own confidence on a 0-1 scale, weighted toward conservative
+- extraction_notes: anything unusual or ambiguous worth flagging for a human reviewer
+
+OUTPUT FORMAT:
+
+Respond with a single JSON object wrapped in <extraction></extraction> tags. Use null for any field you cannot determine from the document. Do not include any text outside the tags.
+
+Example:
+<extraction>
+{
+  "title": "Effects of Tutoring Program X on Grade 4 Math Achievement",
+  "authors": "Smith, J., Lee, R.",
+  "year": 2024,
+  "design_type": "RCT",
+  "sample_size_treatment": 312,
+  "sample_size_control": 308,
+  "effect_size": 0.21,
+  "effect_size_type": "Hedges' g",
+  "standard_error": 0.08,
+  "essa_level": "I",
+  "extraction_confidence": 0.85,
+  "extraction_notes": "Effect size computed from reported means and SDs; SE estimated from p-value."
+}
+</extraction>
+
+DOCUMENT TO EXTRACT FROM:
+
+{document_text}
